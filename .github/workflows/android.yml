@@ -8,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,6 +27,37 @@ jobs:
         run: |
           mkdir source
           unzip -q SonicWave8D_Android_Studio_Project.zip -d source
+
+      - name: Fix Java and Kotlin versions
+        run: |
+          cat > source/SonicWave8D/app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.sonicwave.eightd"
+              compileSdk = 35
+
+              defaultConfig {
+                  applicationId = "com.sonicwave.eightd"
+                  minSdk = 26
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
 
       - name: Build APK
         run: gradle -p source/SonicWave8D assembleDebug
